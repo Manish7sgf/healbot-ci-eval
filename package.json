@@ -7,7 +7,7 @@
     "test": "node --test"
   },
   "engines": {
-    "node": ">=99"
+    "node": ">=20"
   },
   "dependencies": {
     "dayjs": "^1.11.13"
