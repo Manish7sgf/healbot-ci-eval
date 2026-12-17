@@ -7,6 +7,7 @@ jobs:
   notify:
     if: >
       startsWith(github.event.workflow_run.head_branch, 'heal/') &&
+      startsWith(github.event.workflow_run.head_commit.message, 'heal:') &&
       (github.event.workflow_run.conclusion == 'success' ||
        github.event.workflow_run.conclusion == 'failure')
     runs-on: ubuntu-latest
