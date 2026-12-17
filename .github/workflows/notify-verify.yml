@@ -1,0 +1,31 @@
+name: Notify Verify
+on:
+  workflow_run:
+    workflows: ['CI']
+    types: [completed]
+jobs:
+  notify:
+    if: >
+      startsWith(github.event.workflow_run.head_branch, 'heal/') &&
+      (github.event.workflow_run.conclusion == 'success' ||
+       github.event.workflow_run.conclusion == 'failure')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Notify verify webhook
+        env:
+          VERIFY_URL: ${{ secrets.HEAL_VERIFY_WEBHOOK_URL }}
+          HEAL_KEY: ${{ secrets.HEAL_WEBHOOK_KEY }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+        run: |
+          payload=$(jq -n --arg repo "$REPO" --argjson run_id "$RUN_ID" \
+            --arg sha "$HEAD_SHA" --arg branch "$HEAD_BRANCH" \
+            --arg conclusion "$CONCLUSION" \
+            '{repo:$repo, run_id:$run_id, sha:$sha, branch:$branch, conclusion:$conclusion}')
+          curl --fail-with-body --silent --show-error --request POST "$VERIFY_URL" \
+            --header "X-Heal-Key: $HEAL_KEY" \
+            --header 'Content-Type: application/json' \
+            --data "$payload"
